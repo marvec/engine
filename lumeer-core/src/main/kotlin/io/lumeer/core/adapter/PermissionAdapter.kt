@@ -306,7 +306,7 @@ class PermissionAdapter(
    }
 
    fun canReadDocument(organization: Organization, project: Project?, document: Document?, collection: Collection, userId: String): Boolean {
-      if (document == null) return false
+      if (document == null || !isDocumentOfCollection(document, collection)) return false
       return (hasRoleInCollectionWithView(organization, project, collection, RoleType.Read, userId) && hasRoleInCollectionWithView(organization, project, collection, RoleType.DataRead, userId))
             || (canReadWorkspace(organization, project, userId) && isDocumentOwner(organization, project, document, collection, userId))
    }
@@ -318,7 +318,7 @@ class PermissionAdapter(
    }
 
    fun canReadLinkInstance(organization: Organization, project: Project?, linkInstance: LinkInstance?, linkType: LinkType, userId: String): Boolean {
-      if (linkInstance == null) return false
+      if (linkInstance == null || !isLinkOfLinkType(linkInstance, linkType)) return false
       return (hasRoleInLinkTypeWithView(organization, project, linkType, RoleType.Read, userId) && hasRoleInLinkTypeWithView(organization, project, linkType, RoleType.DataRead, userId))
             || (canReadWorkspace(organization, project, userId) && isLinkOwner(organization, project, linkInstance, linkType, userId))
    }
@@ -360,13 +360,13 @@ class PermissionAdapter(
    }
 
    fun canEditDocument(organization: Organization, project: Project?, document: Document?, collection: Collection, userId: String): Boolean {
-      if (document == null) return false
+      if (document == null || !isDocumentOfCollection(document, collection)) return false
       return (hasRoleInCollectionWithView(organization, project, collection, RoleType.Read, userId) && hasRoleInCollectionWithView(organization, project, collection, RoleType.DataWrite, userId))
             || (canReadWorkspace(organization, project, userId) && isDocumentOwner(organization, project, document, collection, userId))
    }
 
    fun canEditLinkInstance(organization: Organization, project: Project?, linkInstance: LinkInstance?, linkType: LinkType, userId: String): Boolean {
-      if (linkInstance == null) return false
+      if (linkInstance == null || !isLinkOfLinkType(linkInstance, linkType)) return false
       return (hasRoleInLinkTypeWithView(organization, project, linkType, RoleType.Read, userId) && hasRoleInLinkTypeWithView(organization, project, linkType, RoleType.DataWrite, userId))
             || (canReadWorkspace(organization, project, userId) && isLinkOwner(organization, project, linkInstance, linkType, userId))
    }
@@ -384,15 +384,25 @@ class PermissionAdapter(
    }
 
    fun canDeleteDocument(organization: Organization, project: Project?, document: Document?, collection: Collection, userId: String): Boolean {
-      if (document == null) return false
+      if (document == null || !isDocumentOfCollection(document, collection)) return false
       return (hasRoleInCollectionWithView(organization, project, collection, RoleType.Read, userId) && hasRoleInCollectionWithView(organization, project, collection, RoleType.DataDelete, userId))
             || (canReadWorkspace(organization, project, userId) && isDocumentOwner(organization, project, document, collection, userId))
    }
 
    fun canDeleteLinkInstance(organization: Organization, project: Project?, linkInstance: LinkInstance?, linkType: LinkType, userId: String): Boolean {
-      if (linkInstance == null) return false
+      if (linkInstance == null || !isLinkOfLinkType(linkInstance, linkType)) return false
       return (hasRoleInLinkTypeWithView(organization, project, linkType, RoleType.Read, userId) && hasRoleInLinkTypeWithView(organization, project, linkType, RoleType.DataDelete, userId))
             || (canReadWorkspace(organization, project, userId) && isLinkOwner(organization, project, linkInstance, linkType, userId))
+   }
+
+   // The rights on a collection or a link type say nothing about the documents and links of other ones.
+   // Callers often take the collection or the link type from the request and the document or the link by its id.
+   private fun isDocumentOfCollection(document: Document, collection: Collection): Boolean {
+      return collection.id != null && collection.id == document.collectionId
+   }
+
+   private fun isLinkOfLinkType(linkInstance: LinkInstance, linkType: LinkType): Boolean {
+      return linkType.id != null && linkType.id == linkInstance.linkTypeId
    }
 
    private fun isDocumentOwner(organization: Organization, project: Project?, document: Document, collection: Collection, userId: String): Boolean {

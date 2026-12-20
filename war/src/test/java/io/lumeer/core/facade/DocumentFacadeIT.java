@@ -348,7 +348,7 @@ public class DocumentFacadeIT extends IntegrationTestBase {
       final Document foreign = storeDocument(collection);
 
       assertThatThrownBy(() -> documentFacade.runRule(c1.getId(), foreign.getId(), "a1", null))
-            .isInstanceOf(ResourceNotFoundException.class);
+            .isInstanceOf(NoDocumentPermissionException.class);
    }
 
    // a document the user has no rights to, stored without the facade

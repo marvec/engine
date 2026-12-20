@@ -528,11 +528,12 @@ public class FileAttachmentFacade extends AbstractFacade {
    }
 
    private void checkParentOnCreation(final FileAttachment fileAttachment) {
-      checkCanEdit(fileAttachment);
-
+      // checked first: the rights are never granted for a record of another collection or link type
       if (!parentRecordExists(fileAttachment)) {
          throw new InvalidValueException("The record of the file attachment does not belong to the given collection or link type.");
       }
+
+      checkCanEdit(fileAttachment);
    }
 
    // identifies the parent record, so that it is checked just once for several file attachments
